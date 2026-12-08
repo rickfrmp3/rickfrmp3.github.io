@@ -34,6 +34,7 @@ button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.5}
 .tc.nd{min-width:54px;background:var(--amb);border-color:var(--amb);color:#1f2a44;font-weight:700}
 .dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.dots i{width:16px;height:16px;border-radius:50%;color:#fff;font-style:normal;font-size:10px;line-height:16px;text-align:center}
 .res{font-size:17px;font-weight:600}
+.row>.av{flex:none;width:72px;height:72px}
 </style></head><body>
 <header><b>VERTIGEM<i>RPG</i></b></header>
 <main id="m"></main>
@@ -42,7 +43,13 @@ button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.5}
 const $=s=>document.querySelector(s);
 const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(a==='value')e.value=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e};
 const K='vrpg-site-1';let D;try{D=Object.assign({f:[],c:[]},JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){D={f:[],c:[]}}
-const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Sem espaço no navegador. Use fotos menores ou apague fichas.')}};
+/* LINK AO VIVO: cole aqui o endereço do seu Firebase Realtime Database (sem barra no final).
+   Exemplo: const LIVE_URL='https://meu-projeto-default-rtdb.firebaseio.com'; Deixe vazio para usar só o link estático. */
+const LIVE_URL='https://vertigem-rpg-default-rtdb.firebaseio.com';
+let pubT;
+const snap=c=>({n:c.nome,t:Date.now(),mem:c.mem.map((x,i)=>{const f=D.f.find(y=>y.id===x.fid);return f?{n:f.nome,job:f.job,en:f.en,em:5+f.corpo,an:f.an,cond:f.cond,pos:x.pos||0,cor:COL[i%COL.length]}:null}).filter(Boolean)});
+const pub=c=>fetch(LIVE_URL+'/camps/'+c.live+'.json',{method:'PUT',body:JSON.stringify(snap(c))}).catch(()=>{});
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D));if(LIVE_URL){clearTimeout(pubT);pubT=setTimeout(()=>D.c.filter(c=>c.live).forEach(pub),1500)}}catch(e){alert('Sem espaço no navegador. Use fotos menores ou apague fichas.')}};
 const rid=()=>Math.random().toString(36).slice(2,9),rnd=n=>1+Math.floor(Math.random()*n),sg=n=>(n>=0?'+':'')+n,pn=a=>a>=4?-2:a>=2?-1:0;
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -131,7 +138,7 @@ function ficha(id){
     m.replaceChildren(
       h('div',{class:'row'},h('a',{href:'#/fichas'},'← Fichas'),h('span',{class:'mut'},'Salva automaticamente')),
       h('div',{class:'card'},h('div',{class:'row'},AV(f),h('div',{style:'margin-left:12px'},h('b',{style:'font-size:18px'},f.nome||'Sem nome'),h('div',{class:'mut'},f.job))),
-        h('label',{class:'f'},h('span',{},'Foto'),h('input',{type:'file',accept:'image/*',onchange:e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,220/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);f.foto=c.toDataURL('image/jpeg',.75);R()};im.src=r.result};r.readAsDataURL(fl)}})),
+        h('label',{class:'f'},h('span',{},'Foto'),h('input',{type:'file',accept:'image/*',onchange:e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),q=Math.min(im.width,im.height);c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,240,240);f.foto=c.toDataURL('image/jpeg',.8);R()};im.src=r.result};r.readAsDataURL(fl)}})),
         h('div',{class:'row'},h('button',{class:'p',onclick:()=>copy(base()+'#/importar/'+enc(Object.assign({},f,{foto:''})),'Link da ficha copiado')},'Compartilhar ficha'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar esta ficha? Não dá para desfazer.')){D.f=D.f.filter(x=>x!==f);D.c.forEach(c=>c.mem=c.mem.filter(x=>x.fid!==f.id));sv();go('#/fichas')}}},'Apagar'))),
       h('div',{class:'card'},h('h2',{},'Quem é'),h('div',{class:'g2'},T('nome','Nome'),T('idade','Idade')),T('job','Profissão'),T('look','Aparência ou detalhe marcante')),
       h('div',{class:'card'},h('h2',{},'Atributos'),
@@ -180,7 +187,7 @@ const trk=(mem,pick)=>{const row=h('div',{class:'trk'});for(let i=0;i<29;i++){co
 function camps(){
   let nm;
   $('#m').replaceChildren(h('h1',{},'Campanhas'),h('div',{class:'card'},h('div',{class:'row'},nm=h('input',{placeholder:'Nome da campanha'}),h('button',{class:'p',onclick:()=>{if(!nm.value.trim())return;const c={id:rid(),nome:nm.value.trim(),mem:[],notas:''};D.c.push(c);sv();go('#/camp/'+c.id)}},'Criar campanha'))),
-    ...(D.c.length?D.c.map(c=>h('div',{class:'card'},h('div',{class:'row'},h('div',{},h('b',{},c.nome),h('div',{class:'mut'},c.mem.length+' personagem(ns)')),h('a',{href:'#/camp/'+c.id},'Abrir'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar a campanha?')){D.c=D.c.filter(x=>x!==c);sv();camps()}}},'Apagar')))):[h('div',{class:'mut'},'Nenhuma campanha ainda.')]));
+    ...(D.c.length?D.c.map(c=>h('div',{class:'card'},h('div',{class:'row'},h('div',{},h('b',{},c.nome),h('div',{class:'mut'},c.mem.length+' personagem(ns)')),h('a',{href:'#/camp/'+c.id},'Abrir'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar a campanha?')){if(LIVE_URL&&c.live)fetch(LIVE_URL+'/camps/'+c.live+'.json',{method:'DELETE'}).catch(()=>{});D.c=D.c.filter(x=>x!==c);sv();camps()}}},'Apagar')))):[h('div',{class:'mut'},'Nenhuma campanha ainda.')]));
 }
 function camp(id){
   const m=$('#m'),c=D.c.find(x=>x.id===id);
@@ -193,8 +200,8 @@ function camp(id){
         h('select',{onchange:e=>{ui.who=e.target.value}},h('option',{value:'all'},'Todos os personagens'),ms.map(o=>h('option',{value:o.f.id,selected:ui.who===o.f.id},o.n||'Sem nome'))),
         trk(ms,i=>{c.mem.forEach(x=>{if(ui.who==='all'||ui.who===x.fid)x.pos=i});R()}),
         ms.map(o=>h('span',{class:'mut',style:'margin-right:10px'},h('b',{style:'color:'+o.cor},'● '),o.n||'?')),
-        h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'p',onclick:()=>copy(base()+'#/ver/'+enc({n:c.nome,t:Date.now(),mem:ms.map(o=>({n:o.n,job:o.f.job,en:o.f.en,em:5+o.f.corpo,an:o.f.an,cond:o.f.cond,pos:o.pos,cor:o.cor}))}),'Link de visualização copiado')},'Link para os jogadores')),
-        h('div',{class:'mut'},'O link de jogador mostra a posição e o resumo do grupo, sem notas nem eventos. É uma foto do momento: gere de novo para atualizar.'));
+        h('div',{class:'row',style:'margin-top:10px'},LIVE_URL?h('button',{class:'p',onclick:()=>{if(!c.live){c.live=rid()+rid()+rid();R()}else sv();pub(c);copy(base()+'#/ao-vivo/'+c.live,'Link ao vivo copiado')}},'Link ao vivo para os jogadores'):null,h('button',{class:LIVE_URL?'':'p',onclick:()=>copy(base()+'#/ver/'+enc(snap(c)),'Link de visualização copiado')},LIVE_URL?'Link estático':'Link para os jogadores')),
+        h('div',{class:'mut'},LIVE_URL?'O link ao vivo atualiza sozinho a cada 5 segundos na tela dos jogadores. Eles veem a posição e o resumo do grupo, sem notas nem eventos. O link estático é uma foto do momento.':'O link de jogador mostra a posição e o resumo do grupo, sem notas nem eventos. É uma foto do momento: gere de novo para atualizar.'));
     }else if(ui.tab==='per'){
       const livres=D.f.filter(f=>!c.mem.some(x=>x.fid===f.id));let sel;
       body=h('div',{},h('div',{class:'card'},h('h2',{},'Adicionar personagem'),livres.length?h('div',{class:'row'},sel=h('select',{},livres.map(f=>h('option',{value:f.id},f.nome||'Sem nome'))),h('button',{class:'p',onclick:()=>{c.mem.push({fid:sel.value,pos:0});R()}},'Adicionar')):h('div',{class:'mut'},'Nenhuma ficha disponível. Crie ou importe fichas na aba Fichas.')),
@@ -217,12 +224,22 @@ function camp(id){
   };
   draw();
 }
-function ver(s){
-  let o;try{o=dec(s)}catch(e){}
-  if(!o||!o.mem)return $('#m').replaceChildren(h('div',{class:'card'},'Link de campanha inválido.'));
-  $('#m').replaceChildren(h('h1',{},o.n||'Campanha'),h('div',{class:'mut'},'Visão do jogador · atualizada em '+new Date(o.t).toLocaleString('pt-BR')),
+function view(o,live){
+  o.mem=o.mem||[];
+  $('#m').replaceChildren(h('h1',{},o.n||'Campanha'),h('div',{class:'mut'},(live?'Ao vivo, atualiza a cada 5 s · ':'Visão do jogador · ')+'atualizada em '+new Date(o.t).toLocaleString('pt-BR')),
     h('div',{class:'card'},h('h2',{},'Onde o grupo está'),trk(o.mem,null)),
     ...o.mem.map(x=>h('div',{class:'card'},h('div',{class:'row'},h('b',{style:'color:'+x.cor},x.n||'?'),h('span',{class:'mut'},x.job||'')),h('div',{class:'mut'},`Energia ${x.en}/${x.em} · Ansiedade ${x.an}/6`+(x.cond?' · '+x.cond:'')))));
+}
+function ver(s){
+  let o;try{o=dec(s)}catch(e){}
+  if(!o||typeof o!=='object')return $('#m').replaceChildren(h('div',{class:'card'},'Link de campanha inválido.'));
+  view(o,0);
+}
+let tm,lastV='';
+async function vivo(id){
+  const m=$('#m');m.replaceChildren(h('div',{class:'card'},'Carregando…'));lastV='';
+  const tick=async()=>{try{const r=await fetch(LIVE_URL+'/camps/'+id+'.json'),t=await r.text();if(t===lastV)return;lastV=t;const o=JSON.parse(t);if(!o)return m.replaceChildren(h('div',{class:'card'},'Campanha não encontrada ou ainda não publicada pelo mestre.'));view(o,1)}catch(e){}};
+  await tick();tm=setInterval(tick,5000);
 }
 function home(){
   let fi;
@@ -237,7 +254,8 @@ function home(){
 function route(){
   const[a,b]=location.hash.slice(2).split('/');
   document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===(a==='ficha'?'fichas':a==='camp'?'camps':a||'')));
-  const r={fichas,ficha:()=>ficha(b),camps,camp:()=>camp(b),importar:()=>imp(b),ver:()=>ver(b)};
+  clearInterval(tm);
+  const r={fichas,ficha:()=>ficha(b),camps,camp:()=>camp(b),importar:()=>imp(b),ver:()=>ver(b),'ao-vivo':()=>LIVE_URL?vivo(b):$('#m').replaceChildren(h('div',{class:'card'},'Este site ainda não tem servidor configurado para o link ao vivo.'))};
   (r[a]||home)();scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
