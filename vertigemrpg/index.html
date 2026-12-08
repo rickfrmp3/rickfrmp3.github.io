@@ -1,1 +1,244 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vertigem RPG</title>
+<meta name="description" content="Fichas e campanhas do Vertigem RPG, um RPG sobre escalar a própria montanha. Feito por Katiço.">
+<meta name="theme-color" content="#1f2a44">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1f2a44;--mut:#5b6577;--line:#b8c2d4;--ice:#dce8f7;--amb:#ef9f27;--ambbg:#fdf1dc;--red:#a32d2d;--navy:#1f2a44;--slate:#4a6199}
+@media (prefers-color-scheme:dark){:root{--bg:#151c2e;--card:#1f2a44;--ink:#e8eef8;--mut:#9fb0cc;--line:#3a4a6e;--ice:#2a3a5c;--ambbg:#3a3020;--red:#f0a0a0;--navy:#0f1626;--slate:#8fa3c8}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0)}
+header{background:var(--navy);color:#fff;padding:12px 16px}header b{font-size:20px;letter-spacing:.5px}header i{color:var(--amb);font-style:normal;font-size:12px;margin-left:6px}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom,0))}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--navy);padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{flex:1;text-align:center;padding:12px 4px;color:#afc0de;text-decoration:none;font-size:14px}nav a.on{color:#fff;border-top:3px solid var(--amb)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+h2{font-size:15px;margin:0 0 8px;color:var(--slate)}h1{font-size:22px;margin:4px 0 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:block;margin:0 0 8px}.f span{display:block;font-size:12px;color:var(--mut)}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 9px}textarea{resize:vertical}
+button{font:inherit;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--amb);border-color:var(--amb);color:#1f2a44;font-weight:600}button.d{color:var(--red)}
+button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.row>:first-child{flex:1;min-width:0}
+.st{display:flex;gap:6px;align-items:center}.st b{min-width:50px;text-align:center}.st button{width:38px}
+.pips{display:flex;gap:5px}.pip{width:28px;height:28px;padding:0;border-radius:6px;background:var(--card)}.pip.on{background:var(--slate);border-color:var(--slate)}
+.bad{color:var(--red);font-weight:600}.mut{color:var(--mut);font-size:13px}
+.warn{background:var(--ambbg);border-left:4px solid var(--amb);padding:8px 10px;border-radius:6px;margin:6px 0}
+.cap{display:flex;gap:4px;margin:6px 0}.cap i{flex:1;height:14px;border-radius:3px;border:1px solid var(--line)}.cap i.on{background:var(--slate)}.cap i.over{background:var(--red)}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--ice);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--slate);flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}.tabs button{white-space:nowrap}.tabs button.on{background:var(--navy);color:#fff}
+.trk{display:flex;gap:4px;overflow-x:auto;padding:6px 0}.tc{min-width:40px;height:62px;padding:2px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.tc.nd{min-width:54px;background:var(--amb);border-color:var(--amb);color:#1f2a44;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.dots i{width:16px;height:16px;border-radius:50%;color:#fff;font-style:normal;font-size:10px;line-height:16px;text-align:center}
+.res{font-size:17px;font-weight:600}
+</style></head><body>
+<header><b>VERTIGEM<i>RPG</i></b></header>
+<main id="m"></main>
+<nav><a href="#/" data-r="">Início</a><a href="#/fichas" data-r="fichas">Fichas</a><a href="#/camps" data-r="camps">Campanhas</a></nav>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(a==='value')e.value=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const K='vrpg-site-1';let D;try{D=Object.assign({f:[],c:[]},JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){D={f:[],c:[]}}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Sem espaço no navegador. Use fotos menores ou apague fichas.')}};
+const rid=()=>Math.random().toString(36).slice(2,9),rnd=n=>1+Math.floor(Math.random()*n),sg=n=>(n>=0?'+':'')+n,pn=a=>a>=4?-2:a>=2?-1:0;
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const base=()=>location.href.split('#')[0],COL=['#4a6199','#ef9f27','#2f9e7b','#c45a8a','#7a5cc4','#d1603d'];
+const PER=[['esforco','Esforço'],['escalada','Escalada'],['calma','Calma'],['apoio','Apoio'],['ultimo','Último Fôlego']];
+const mk=()=>({id:rid(),nome:'',idade:'',job:'',look:'',motiv:'',memo:'',prob:'',fardo:[{t:'',d:0},{t:'',d:0},{t:'',d:0}],hobbie:'',itemp:'',corpo:0,tecnica:0,mente:0,per:{esforco:0,escalada:0,calma:0,apoio:0,ultimo:0},en:5,an:0,res:0,cond:'',fora:0,itens:[],gast:[{n:'',u:3},{n:'',u:3},{n:'',u:3}],cil:0,diario:'',foto:''});
+const fill=f=>{const d=mk();for(const k in d)if(f[k]===undefined)f[k]=d[k];f.per=Object.assign(d.per,f.per);return f};
+const ST=(v,max,on)=>h('div',{class:'st'},h('button',{disabled:v<=0,onclick:()=>on(v-1)},'−'),h('b',{},v+'/'+max),h('button',{disabled:v>=max,onclick:()=>on(v+1)},'+'));
+const PIPS=(n,tot,on)=>h('div',{class:'pips'},Array.from({length:tot},(_,i)=>h('button',{class:'pip'+(i<n?' on':''),onclick:()=>on(i+1===n?i:i+1)})));
+const SEL=(v,on)=>h('select',{style:'width:70px',onchange:e=>on(+e.target.value)},[0,1,2,3].map(n=>h('option',{value:n,selected:n===v},n)));
+const AV=f=>f.foto?h('img',{class:'av',src:f.foto,alt:''}):h('div',{class:'av'},(f.nome||'?')[0].toUpperCase());
+const copy=(t,msg)=>{if(navigator.share){navigator.share({title:'Vertigem RPG',url:t}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert(msg||'Link copiado'),()=>prompt('Copie o link:',t))}else prompt('Copie o link:',t)};
+const go=x=>{location.hash=x};
 
+/* ---------- eventos ---------- */
+const EV=[`Fome no caminho|P|Comer (1 uso) ou Esforço|-1 energia e +1 ansiedade
+Bolhas|P|Remédio (1 uso) ou Esforço|Condição Bolhas
+Bifurcação|G|Escolher: curto (próximo teste -1) ou longo (todos -1 energia)|Mestre escolhe o curto e todos +1 ansiedade
+Chuva e lama|G|Todos: Esforço|Quem falhar: -1 energia e Frio
+Mochila pesada|P|Largar 1 item ou Esforço|-1 em Esforço até o acampamento
+Lembrança|P|Narrar (+1 no próximo teste) ou Calma|+1 ansiedade
+Escalador desanimado|G|Apoio para conversar|Quem mais se identificou: +1 ansiedade
+Riacho|G|Todos: Esforço (Apoio ajuda)|Quem falhar: Frio e -1 uso de comida
+Ritmos diferentes|G|Apoio para alinhar o ritmo|Quem ficou para trás faz Calma; falhando, +1 ansiedade
+Vista bonita|G|Parar: quem narrar o que sente remove 1 ansiedade (grupo gasta 1 água)|Nada acontece
+Aviso no rádio|G|Calma de quem tem rádio; acelerar ou acampar cedo|Próximo trecho com chuva forte: todos Esforço
+Item escapa|P|Esforço para pegar ou Apoio|Item perdido (item pessoal: +2 ansiedade)`,
+`Fixação frouxa|P|Escalada para refazer|Cai 1 trecho, -1 energia, equipamento danificado
+Pedras soltas|G|Todos: Calma|Quem falhar: -1 energia e +1 ansiedade
+Medo da altura|P|Calma ou Apoio|+1 ansiedade e -1 no próximo teste
+Corda embaraçada|G|Escalada para desfazer|Todos -1 energia
+Poucas fixações|G|Seguir sem proteção (2 testes de Escalada -1) ou voltar 1 trecho (todos -1 energia)|Mestre escolhe seguir sem proteção
+Companheiro trava|P|Apoio de um companheiro|-1 energia e +1 ansiedade; quem esperou -1 energia
+Sede forte|P|Beber (1 uso de água) ou Esforço|Condição Desidratação
+Mãos machucadas|P|Remédio (1 uso) ou Esforço|Condição Torção (-1 Escalada)
+Vento na parede|G|Todos: Calma|Quem falhar: -1 energia e +1 ansiedade
+Ave assustada|P|Calma|+1 ansiedade
+Saliência plana|G|Comer (1 uso): recupera 1 energia|Segue sem recuperar
+A voz de quem partiu|P|Narrar o que ouve ou Calma|+1 ansiedade`,
+`Tempestade de neve|G|Todos: Esforço, ou abrigo (1 uso de gás)|Quem falhar: -1 energia e Frio
+Fenda escondida|P|Escalada ou Calma|Cai 1 trecho e -1 energia
+Válvula com vazamento|P|Escalada ou kit de reparo (1 uso)|Cilindro perde +1 slot
+Respiração curta|P|Calma|Condição Mal de altitude
+Avalanche ao longe|G|Atravessar (Escalada, Apoio ajuda) ou esperar (1 uso de comida)|Quem ficar no caminho: -1 energia e +1 ansiedade
+Frio extremo|G|Gás (1 uso) ou todos Esforço|Quem falhar: Frio
+Neve ofuscante|P|Esforço|+1 ansiedade e -1 no próximo teste
+Alucinação|P|Calma; passando, narra o que a pessoa diria (+1 no próximo Último Fôlego)|+2 ansiedade
+Abrigo abandonado|G|Parar para ler a carta e descansar (grupo -1 uso de comida)|Segue sem saber da carta
+Sono perigoso|P|Apoio de um companheiro|-1 energia e Frio
+Pedido de socorro|G|Ajudar: todos -1 energia, ganham cena e pista|Ignorar: todos +1 ansiedade
+Silêncio absoluto|P|Calma, ou conversar (Apoio): ambos removem 1 ansiedade|+1 ansiedade`,
+`Parede de gelo|G|Todos: Escalada (piolet)|Quem falhar: equipamento danificado e -1 energia
+Gelo que cai|G|Calma para desviar|-1 energia; equipamento pode ser danificado
+Cilindro com defeito|P|Escalada ou kit de reparo (1 uso)|Cilindro perde 2 slots
+Vento cortante|G|Todos: Esforço|Quem falhar: Congelamento
+A dúvida final|P|Narrar por que chegou até aqui e Calma|+2 ansiedade
+Corda gasta|G|Escalada para reforçar|Equipamento danificado e alguém cai 1 trecho
+Pressa de chegar|P|Calma para manter o ritmo|Cilindro perde +1 slot
+Peso na corda|G|Apoio para segurá-lo (quem segura -1 energia)|Ele cai 1 trecho e +2 ansiedade; quem não ajudou +1
+O cume em silêncio|G|Quem narrar o que o cume significa remove 1 ansiedade|Nada acontece
+Equipamento congelado|P|Esforço para descongelar|Equipamento danificado
+Cansaço extremo|P|Comer (1 uso) e Calma|-1 energia (se zerar: Último Fôlego)
+Alguém que desistiu|G|Apoio para conversar|Quem mais se identificou: +1 ansiedade`].map(t=>t.split('\n').map(l=>l.split('|')));
+const evCard=(e,n)=>h('div',{class:'warn'},h('b',{},(n?n+'. ':'')+e[0]),' · '+(e[1]==='G'?'Grupo':'Pessoal'),h('div',{},'Fazer: '+e[2]),h('div',{},'Se falhar ou ignorar: '+e[3]));
+
+/* ---------- rolagem da ficha ---------- */
+const RS={narr:0,out:0,h:[]};
+function rolar(f,k,nome){
+  if(f.an>=6)return RS.h.unshift(nome+': ansiedade 6, o personagem trava e perde a ação.');
+  const d=rnd(6),b=f.per[k],p=Math.max(-3,pn(f.an)+RS.out),t=d+b+RS.narr+p;
+  const r=d===1?'FALHA CRÍTICA (não consegue, custo dobrado)':t>=6?'ACERTO CRÍTICO (sem custo)':(t>=4||d===6)?'ACERTO (conclui, com custo)':'FALHA (não conclui, com custo)';
+  RS.h.unshift(`${nome}: d6 ${d} ${sg(b)} bônus ${sg(RS.narr)} narração ${sg(p)} penalidades = ${t} → ${r}`);RS.h=RS.h.slice(0,5);
+}
+
+/* ---------- ficha ---------- */
+function ficha(id){
+  const m=$('#m'),f=D.f.find(x=>x.id===id);
+  if(!f)return m.replaceChildren(h('div',{class:'card'},'Ficha não encontrada. ',h('a',{href:'#/fichas'},'Voltar')));
+  fill(f);const R=()=>{sv();draw()};
+  const T=(k,l,ta,o)=>h('label',{class:'f'},h('span',{},l),h(ta?'textarea':'input',{value:(o?f[o[0]][o[1]][k]:f[k])??'',rows:ta?3:null,oninput:e=>{(o?f[o[0]][o[1]]:f)[k]=e.target.value;sv()}}));
+  function draw(){
+    const em=5+f.corpo,pt=f.corpo+f.tecnica+f.mente,ps=Object.values(f.per).reduce((a,b)=>a+b,0),done=f.fardo.filter(x=>x.d).length;
+    f.en=Math.min(f.en,em);f.res=Math.min(f.res,f.mente);
+    const used=(f.fora?0:4)+f.itens.reduce((a,i)=>a+i.t,0);
+    const pen=Math.max(-3,pn(f.an)+RS.out);
+    m.replaceChildren(
+      h('div',{class:'row'},h('a',{href:'#/fichas'},'← Fichas'),h('span',{class:'mut'},'Salva automaticamente')),
+      h('div',{class:'card'},h('div',{class:'row'},AV(f),h('div',{style:'margin-left:12px'},h('b',{style:'font-size:18px'},f.nome||'Sem nome'),h('div',{class:'mut'},f.job))),
+        h('label',{class:'f'},h('span',{},'Foto'),h('input',{type:'file',accept:'image/*',onchange:e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,220/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);f.foto=c.toDataURL('image/jpeg',.75);R()};im.src=r.result};r.readAsDataURL(fl)}})),
+        h('div',{class:'row'},h('button',{class:'p',onclick:()=>copy(base()+'#/importar/'+enc(Object.assign({},f,{foto:''})),'Link da ficha copiado')},'Compartilhar ficha'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar esta ficha? Não dá para desfazer.')){D.f=D.f.filter(x=>x!==f);D.c.forEach(c=>c.mem=c.mem.filter(x=>x.fid!==f.id));sv();go('#/fichas')}}},'Apagar'))),
+      h('div',{class:'card'},h('h2',{},'Quem é'),h('div',{class:'g2'},T('nome','Nome'),T('idade','Idade')),T('job','Profissão'),T('look','Aparência ou detalhe marcante')),
+      h('div',{class:'card'},h('h2',{},'Atributos'),
+        ...[['corpo','Corpo','energia = 5 + Corpo'],['tecnica','Técnica','+1 em uma perícia por ponto'],['mente','Mente','pontos de resistência']].map(([k,n,t])=>h('div',{class:'row'},h('div',{},h('b',{},n),h('div',{class:'mut'},t)),SEL(f[k],v=>{f[k]=v;if(k==='corpo')f.en=5+v;if(k==='mente')f.res=v;R()}))),
+        h('div',{class:pt>4?'bad':'mut'},`Pontos: ${pt}/4 (máx. 3 em cada)`),
+        h('h2',{style:'margin-top:12px'},'Perícias (bônus)'),...PER.map(([k,n])=>h('div',{class:'row'},h('span',{},n),SEL(f.per[k],v=>{f.per[k]=v;R()}))),
+        h('div',{class:ps>f.tecnica?'bad':'mut'},`Soma dos bônus: ${ps}/${f.tecnica} (igual à Técnica)`)),
+      h('div',{class:'card'},h('h2',{},'Rolagens automáticas (1d6 + bônus)'),
+        h('div',{class:'row'},h('button',{class:RS.narr?'p':'',onclick:()=>{RS.narr=RS.narr?0:1;draw()}},'+1 narração, item ou ajuda: '+(RS.narr?'ligado':'desligado')),h('input',{type:'number',min:-3,max:0,value:RS.out,style:'width:78px',onchange:e=>{RS.out=Math.min(0,Math.max(-3,+e.target.value||0));draw()}})),
+        h('div',{class:'mut'},`Penalidades: ansiedade ${pn(f.an)} + extras ${RS.out} (máx. -3) = ${pen}. O campo ao lado são penalidades extras (condições, falta de oxigênio).`),
+        h('div',{class:'g2',style:'margin-top:8px'},PER.map(([k,n])=>h('button',{class:'p',onclick:()=>{rolar(f,k,n);draw()}},`${n} ${sg(f.per[k])}`))),
+        ...RS.h.map((x,i)=>h('div',{class:i?'mut':'res',style:'margin-top:6px'},x))),
+      h('div',{class:'card'},h('h2',{},'Energia, ansiedade e condições'),
+        h('div',{class:'row'},h('span',{},'Energia'),ST(f.en,em,v=>{f.en=v;R()})),f.en===0?h('div',{class:'warn'},'Energia 0: hora do Último Fôlego.'):null,
+        h('div',{class:'row'},h('span',{},'Ansiedade'),ST(f.an,6,v=>{f.an=v;R()})),h('div',{class:f.an>=4?'bad':'mut'},f.an>=6?'Travado: perde a ação':pn(f.an)?pn(f.an)+' nos testes':'Sem penalidade'),
+        h('div',{class:'row'},h('span',{},'Resistência (Mente)'),ST(f.res,f.mente,v=>{f.res=v;R()})),T('cond','Condições',1)),
+      h('div',{class:'card'},h('h2',{},'Inventário'),
+        h('div',{class:'cap'},Array.from({length:9},(_,i)=>h('i',{class:i<used?(used>9?'over':'on'):''}))),
+        h('div',{class:used>9?'bad':'mut'},`Mochila: ${used}/9 quadrados`),
+        h('div',{class:'row'},h('span',{},f.fora?'Roupas fora da mochila: condição Frio':'Levando as roupas (4 quadrados)'),h('button',{onclick:()=>{f.fora=f.fora?0:1;R()}},f.fora?'Colocar roupas':'Tirar roupas')),
+        ...f.itens.map(it=>h('div',{class:'row'},h('input',{value:it.n,placeholder:'Item',oninput:e=>{it.n=e.target.value;sv()}}),h('select',{style:'width:84px',onchange:e=>{it.t=+e.target.value;R()}},[1,2].map(n=>h('option',{value:n,selected:n===it.t},n+' quad.'))),h('button',{class:'d',onclick:()=>{f.itens=f.itens.filter(x=>x!==it);R()}},'×'))),
+        h('button',{onclick:()=>{f.itens.push({n:'',t:1});R()}},'+ Adicionar item'),
+        h('h2',{style:'margin-top:12px'},'Gastáveis (3 espaços, 3 usos)'),
+        ...f.gast.map(g=>h('div',{class:'row'},h('input',{value:g.n,placeholder:'Comida, água, gás, remédios, kit',oninput:e=>{g.n=e.target.value;sv()}}),PIPS(g.u,3,v=>{g.u=v;R()}))),
+        h('h2',{style:'margin-top:12px'},'Cilindro de oxigênio (slots usados)'),PIPS(f.cil,6,v=>{f.cil=v;R()})),
+      h('div',{class:'card'},h('h2',{},'Narrativa'),T('motiv','Por que sobe',1),T('memo','Quem ou o que te trouxe',1),T('hobbie','Hobbie'),T('itemp','Item pessoal e por que importa'),T('prob','Montanha interna: o problema'),
+        ...f.fardo.map((x,i)=>h('div',{},T('t','Fardo '+(i+1),0,['fardo',i]),h('button',{onclick:()=>{x.d=x.d?0:1;R()}},x.d?'✓ Resolvido':'Marcar como resolvido'))),
+        h('div',{class:done===3?'warn':'mut',style:'margin-top:8px'},`Fardos resolvidos: ${done}/3. Vence quem chega ao cume com os 3 resolvidos.`),T('diario','Diário de campo',1)));
+  }
+  draw();
+}
+function fichas(){
+  $('#m').replaceChildren(h('h1',{},'Fichas'),h('button',{class:'p',style:'margin-bottom:12px',onclick:()=>{const f=mk();D.f.push(f);sv();go('#/ficha/'+f.id)}},'+ Nova ficha'),
+    ...(D.f.length?D.f.map(f=>h('div',{class:'card'},h('div',{class:'row'},AV(f),h('div',{style:'margin-left:12px'},h('b',{},f.nome||'Sem nome'),h('div',{class:'mut'},f.job||'')),h('a',{href:'#/ficha/'+f.id},'Abrir'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar esta ficha?')){D.f=D.f.filter(x=>x!==f);D.c.forEach(c=>c.mem=c.mem.filter(x=>x.fid!==f.id));sv();fichas()}}},'Apagar')))):[h('div',{class:'mut'},'Nenhuma ficha ainda. Crie uma ou abra o link de uma ficha compartilhada.')]));
+}
+function imp(s){
+  let o;try{o=dec(s)}catch(e){}
+  if(!o||typeof o!=='object')return $('#m').replaceChildren(h('div',{class:'card'},'Link de ficha inválido. ',h('a',{href:'#/fichas'},'Voltar')));
+  $('#m').replaceChildren(h('h1',{},'Ficha compartilhada'),h('div',{class:'card'},h('b',{},o.nome||'Sem nome'),h('div',{class:'mut'},[o.job,o.idade].filter(Boolean).join(' · ')),h('p',{},'Quer salvar esta ficha nas suas fichas? Ela vira uma cópia sua, que você pode editar.'),
+    h('div',{class:'row'},h('button',{class:'p',onclick:()=>{const f=fill(Object.assign(mk(),o,{id:rid(),foto:''}));D.f.push(f);sv();go('#/ficha/'+f.id)}},'Salvar nas minhas fichas'),h('button',{onclick:()=>go('#/fichas')},'Cancelar'))));
+}
+
+/* ---------- campanhas ---------- */
+const ui={tab:'reg',who:'all',dice:[],ev:null,esc:1,evh:[]};
+const trk=(mem,pick)=>{const row=h('div',{class:'trk'});for(let i=0;i<29;i++){const nd=i%7===0;row.append(h('button',{class:'tc'+(nd?' nd':''),disabled:!pick,onclick:()=>pick&&pick(i)},nd?['Base','Ac. 1','Ac. 2','Ac. 3','Cume'][i/7]:'T'+(i-Math.floor(i/7)),h('div',{class:'dots'},mem.filter(x=>x.pos===i).map(x=>h('i',{style:'background:'+x.cor},(x.n||'?')[0])))))}return row};
+function camps(){
+  let nm;
+  $('#m').replaceChildren(h('h1',{},'Campanhas'),h('div',{class:'card'},h('div',{class:'row'},nm=h('input',{placeholder:'Nome da campanha'}),h('button',{class:'p',onclick:()=>{if(!nm.value.trim())return;const c={id:rid(),nome:nm.value.trim(),mem:[],notas:''};D.c.push(c);sv();go('#/camp/'+c.id)}},'Criar campanha'))),
+    ...(D.c.length?D.c.map(c=>h('div',{class:'card'},h('div',{class:'row'},h('div',{},h('b',{},c.nome),h('div',{class:'mut'},c.mem.length+' personagem(ns)')),h('a',{href:'#/camp/'+c.id},'Abrir'),h('button',{class:'d',onclick:()=>{if(confirm('Apagar a campanha?')){D.c=D.c.filter(x=>x!==c);sv();camps()}}},'Apagar')))):[h('div',{class:'mut'},'Nenhuma campanha ainda.')]));
+}
+function camp(id){
+  const m=$('#m'),c=D.c.find(x=>x.id===id);
+  if(!c)return m.replaceChildren(h('div',{class:'card'},'Campanha não encontrada. ',h('a',{href:'#/camps'},'Voltar')));
+  const mem=()=>c.mem.map((x,i)=>{const f=D.f.find(y=>y.id===x.fid);return f?{f,x,n:f.nome,pos:x.pos||0,cor:COL[i%COL.length]}:null}).filter(Boolean);
+  const draw=()=>{
+    const ms=mem(),R=()=>{sv();draw()};let body;
+    if(ui.tab==='reg'){
+      body=h('div',{class:'card'},h('h2',{},'Registro da subida'),h('div',{class:'mut'},'5 pontos de referência e 24 trechos (T1 a T24). Escolha quem mover e toque na posição.'),
+        h('select',{onchange:e=>{ui.who=e.target.value}},h('option',{value:'all'},'Todos os personagens'),ms.map(o=>h('option',{value:o.f.id,selected:ui.who===o.f.id},o.n||'Sem nome'))),
+        trk(ms,i=>{c.mem.forEach(x=>{if(ui.who==='all'||ui.who===x.fid)x.pos=i});R()}),
+        ms.map(o=>h('span',{class:'mut',style:'margin-right:10px'},h('b',{style:'color:'+o.cor},'● '),o.n||'?')),
+        h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'p',onclick:()=>copy(base()+'#/ver/'+enc({n:c.nome,t:Date.now(),mem:ms.map(o=>({n:o.n,job:o.f.job,en:o.f.en,em:5+o.f.corpo,an:o.f.an,cond:o.f.cond,pos:o.pos,cor:o.cor}))}),'Link de visualização copiado')},'Link para os jogadores')),
+        h('div',{class:'mut'},'O link de jogador mostra a posição e o resumo do grupo, sem notas nem eventos. É uma foto do momento: gere de novo para atualizar.'));
+    }else if(ui.tab==='per'){
+      const livres=D.f.filter(f=>!c.mem.some(x=>x.fid===f.id));let sel;
+      body=h('div',{},h('div',{class:'card'},h('h2',{},'Adicionar personagem'),livres.length?h('div',{class:'row'},sel=h('select',{},livres.map(f=>h('option',{value:f.id},f.nome||'Sem nome'))),h('button',{class:'p',onclick:()=>{c.mem.push({fid:sel.value,pos:0});R()}},'Adicionar')):h('div',{class:'mut'},'Nenhuma ficha disponível. Crie ou importe fichas na aba Fichas.')),
+        ...ms.map(o=>{const f=o.f,em=5+f.corpo;return h('div',{class:'card'},h('div',{class:'row'},AV(f),h('div',{style:'margin-left:12px'},h('b',{},f.nome||'Sem nome'),h('div',{class:'mut'},f.job||'')),h('a',{href:'#/ficha/'+f.id},'Abrir ficha')),
+          h('div',{class:'row'},h('span',{},'Energia'),ST(f.en,em,v=>{f.en=v;R()})),h('div',{class:'row'},h('span',{},'Ansiedade'),ST(f.an,6,v=>{f.an=v;R()})),
+          h('div',{class:f.an>=4?'bad':'mut'},`Resistência ${f.res}/${f.mente} · Fardos ${f.fardo.filter(x=>x.d).length}/3 · Cilindro ${f.cil}/6`+(f.cond?' · '+f.cond:'')),f.en===0?h('div',{class:'warn'},'Último Fôlego!'):null,
+          h('button',{class:'d',onclick:()=>{c.mem=c.mem.filter(x=>x!==o.x);R()}},'Tirar da campanha'))}));
+    }else if(ui.tab==='ev'){
+      body=h('div',{},h('div',{class:'card'},h('h2',{},'Gerador de eventos (d12)'),h('div',{class:'row'},h('select',{onchange:e=>{ui.esc=+e.target.value}},[1,2,3,4].map(n=>h('option',{value:n,selected:ui.esc===n},'Escalada '+n))),h('button',{class:'p',onclick:()=>{const n=rnd(12);ui.evh.unshift([ui.esc,n]);ui.evh=ui.evh.slice(0,6);draw()}},'Sortear')),
+        ...ui.evh.map(([e,n],i)=>i?h('div',{class:'mut'},`Escalada ${e}, d12 ${n}: ${EV[e-1][n-1][0]}`):h('div',{},h('div',{class:'mut'},`Escalada ${e}, d12 ${n}`),evCard(EV[e-1][n-1],n)))),
+        h('div',{class:'card'},h('h2',{},'Tabela completa da Escalada '+ui.esc),...EV[ui.esc-1].map((e,i)=>h('div',{class:'mut',style:'margin:6px 0'},h('b',{},(i+1)+'. '+e[0]),' ('+(e[1]==='G'?'Grupo':'Pessoal')+'): '+e[2]+' → '+e[3]))));
+    }else{
+      let q,md;body=h('div',{},h('div',{class:'card'},h('h2',{},'Anotações'),h('textarea',{rows:6,value:c.notas||'',oninput:e=>{c.notas=e.target.value;sv()}})),
+        h('div',{class:'card'},h('h2',{},'Rolagem de dados'),h('div',{class:'g2'},q=h('input',{type:'number',min:1,max:20,value:1}),md=h('input',{type:'number',value:0})),h('div',{class:'mut'},'Quantidade e modificador'),
+          h('div',{class:'g2',style:'margin-top:8px'},[4,6,8,10,12,20,100].map(n=>h('button',{class:'p',onclick:()=>{const k=Math.min(20,Math.max(1,+q.value||1)),r=Array.from({length:k},()=>rnd(n)),mo=+md.value||0;ui.dice.unshift(`${k}d${n}${mo?sg(mo):''}: [${r.join(', ')}] = ${r.reduce((a,b)=>a+b,0)+mo}`);ui.dice=ui.dice.slice(0,8);draw()}},'d'+n))),
+          ...ui.dice.map((x,i)=>h('div',{class:i?'mut':'res',style:'margin-top:6px'},x))));
+    }
+    m.replaceChildren(h('div',{class:'row'},h('a',{href:'#/camps'},'← Campanhas'),h('b',{},c.nome)),
+      h('div',{class:'tabs'},[['reg','Registro'],['per','Personagens'],['ev','Eventos'],['not','Notas e dados']].map(([k,n])=>h('button',{class:ui.tab===k?'on':'',onclick:()=>{ui.tab=k;draw()}},n))),body);
+  };
+  draw();
+}
+function ver(s){
+  let o;try{o=dec(s)}catch(e){}
+  if(!o||!o.mem)return $('#m').replaceChildren(h('div',{class:'card'},'Link de campanha inválido.'));
+  $('#m').replaceChildren(h('h1',{},o.n||'Campanha'),h('div',{class:'mut'},'Visão do jogador · atualizada em '+new Date(o.t).toLocaleString('pt-BR')),
+    h('div',{class:'card'},h('h2',{},'Onde o grupo está'),trk(o.mem,null)),
+    ...o.mem.map(x=>h('div',{class:'card'},h('div',{class:'row'},h('b',{style:'color:'+x.cor},x.n||'?'),h('span',{class:'mut'},x.job||'')),h('div',{class:'mut'},`Energia ${x.en}/${x.em} · Ansiedade ${x.an}/6`+(x.cond?' · '+x.cond:'')))));
+}
+function home(){
+  let fi;
+  $('#m').replaceChildren(h('div',{class:'card',style:'background:var(--navy);color:#fff'},h('h1',{style:'margin:0'},'Vertigem RPG'),h('div',{style:'color:#afc0de'},'Um RPG sobre escalar a própria montanha'),h('div',{style:'color:var(--amb);margin-top:6px'},'Feito por Katiço')),
+    h('div',{class:'g2'},h('div',{class:'card'},h('h2',{},'Fichas'),h('b',{style:'font-size:24px'},D.f.length),h('div',{class:'row'},h('button',{class:'p',onclick:()=>{const f=mk();D.f.push(f);sv();go('#/ficha/'+f.id)}},'Nova ficha'),h('a',{href:'#/fichas'},'Ver'))),
+      h('div',{class:'card'},h('h2',{},'Campanhas'),h('b',{style:'font-size:24px'},D.c.length),h('div',{class:'row'},h('button',{class:'p',onclick:()=>go('#/camps')},'Criar'),h('a',{href:'#/camps'},'Ver')))),
+    h('div',{class:'card'},h('h2',{},'Abrir link compartilhado'),h('div',{class:'row'},fi=h('input',{placeholder:'Cole um link de ficha ou de campanha'}),h('button',{onclick:()=>{const x=fi.value.match(/#(\/(importar|ver)\/[A-Za-z0-9_-]+)/);x?go('#'+x[1]):alert('Link não reconhecido')}},'Abrir'))),
+    h('div',{class:'card'},h('h2',{},'Backup'),h('div',{class:'mut'},'Tudo fica salvo neste navegador. Exporte um backup de vez em quando.'),
+      h('div',{class:'row'},h('button',{onclick:()=>{const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'})),download:'vertigem-backup.json'});a.click()}},'Exportar'),
+        h('label',{class:'f',style:'margin:0'},h('span',{},'Importar backup'),h('input',{type:'file',accept:'application/json',onchange:e=>{const r=new FileReader();r.onload=()=>{try{D=Object.assign({f:[],c:[]},JSON.parse(r.result));sv();route()}catch(x){alert('Arquivo inválido')}};if(e.target.files[0])r.readAsText(e.target.files[0])}})))));
+}
+function route(){
+  const[a,b]=location.hash.slice(2).split('/');
+  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===(a==='ficha'?'fichas':a==='camp'?'camps':a||'')));
+  const r={fichas,ficha:()=>ficha(b),camps,camp:()=>camp(b),importar:()=>imp(b),ver:()=>ver(b)};
+  (r[a]||home)();scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+</script></body></html>
