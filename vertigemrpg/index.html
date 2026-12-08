@@ -35,6 +35,7 @@ button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.5}
 .dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}.dots i{width:16px;height:16px;border-radius:50%;color:#fff;font-style:normal;font-size:10px;line-height:16px;text-align:center}
 .res{font-size:17px;font-weight:600}
 .row>.av{flex:none;width:72px;height:72px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0));background:var(--navy);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;border:1px solid var(--amb)}
 </style></head><body>
 <header><b>VERTIGEM<i>RPG</i></b></header>
 <main id="m"></main>
@@ -61,7 +62,8 @@ const ST=(v,max,on)=>h('div',{class:'st'},h('button',{disabled:v<=0,onclick:()=>
 const PIPS=(n,tot,on)=>h('div',{class:'pips'},Array.from({length:tot},(_,i)=>h('button',{class:'pip'+(i<n?' on':''),onclick:()=>on(i+1===n?i:i+1)})));
 const SEL=(v,on)=>h('select',{style:'width:70px',onchange:e=>on(+e.target.value)},[0,1,2,3].map(n=>h('option',{value:n,selected:n===v},n)));
 const AV=f=>f.foto?h('img',{class:'av',src:f.foto,alt:''}):h('div',{class:'av'},(f.nome||'?')[0].toUpperCase());
-const copy=(t,msg)=>{if(navigator.share){navigator.share({title:'Vertigem RPG',url:t}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert(msg||'Link copiado'),()=>prompt('Copie o link:',t))}else prompt('Copie o link:',t)};
+const toast=m=>{const t=h('div',{class:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
+const copy=(t,msg)=>{const ok=()=>toast(msg||'Link copiado');const fb=()=>{const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():prompt('Copie o link:',t)};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};
 const go=x=>{location.hash=x};
 
 /* ---------- eventos ---------- */
